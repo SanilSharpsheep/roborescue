@@ -26,7 +26,7 @@ export function report() {
     const quiz = s.quiz ? `${s.quiz.score} of ${s.quiz.total}` : '–';
     const tag = st === 'locked' ? '<span class="pill soon">Locked</span>' : done ? '<span class="pill open">Done</span>' : '<span class="pill lvl">Open</span>';
     return `<article class="card pad repmission ${st === 'locked' ? 'locked' : ''}">
-      <img class="repthumb" src="${art('scenes/' + m.scene)}" alt="">
+      <img class="repthumb" src="${art(m.scene)}" alt="">
       <div class="repbody"><div class="reptop"><div><span class="pill lvl">${esc(m.level)}</span><h2>${esc(m.title)}</h2></div>${tag}</div>
         <div class="stars">${star}</div>
         <dl class="repstats"><div><dt>Tries</dt><dd>${s.runs}</dd></div><div><dt>Got stuck</dt><dd>${s.fails}</dd></div><div><dt>Quiz, first try</dt><dd>${quiz}</dd></div></dl>
@@ -36,6 +36,8 @@ export function report() {
   const quizRight = MISSIONS.reduce((n, m) => n + (statsOf(e, m.id).quiz ? statsOf(e, m.id).quiz.score : 0), 0);
   const quizTotal = MISSIONS.reduce((n, m) => n + (statsOf(e, m.id).quiz ? statsOf(e, m.id).quiz.total : 0), 0);
   const animals = doneMissions.map((m) => m.animal && m.animal.name).filter(Boolean);
+  const named = animals.map((n) => `${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n.toLowerCase()}`), last = named.pop();
+  const list = named.length ? `${named.join(', ')} and ${last}` : last;
   return {
     title: 'Engineer Report',
     html: shell('/report', `${pageHead(`${e.name}'s Engineer Report`, 'How you built, tested and learned.', '<button type="button" class="btn ghost small" id="printrep">Print</button>')}
@@ -47,7 +49,7 @@ export function report() {
       </div>
       <div class="replist">${rows}</div>
       <div class="card pad repfoot"><p class="eyebrow">What you practiced</p>
-        <p>${animals.length ? `You learned how a ${esc(animals.join(', a ').toLowerCase())} moves and used those ideas to build a Rescue Bot.` : 'Finish a mission to see the animal ideas you used.'} You chose a body part, picked sensors and wrote IF/THEN rules, just like a real robot engineer.</p>
+        <p>${animals.length ? `You learned how ${esc(list)} ${animals.length > 1 ? 'move' : 'moves'} and used those ideas to build a Rescue Bot.` : 'Finish a mission to see the animal ideas you used.'} You chose a body part, picked sensors and wrote IF/THEN rules, just like a real robot engineer.</p>
         <p class="sm dim">Report for ${esc(e.name)} · ${esc(today)} · Saved only on this device. Print this page to share it with a parent or teacher.</p></div>`),
     mount(root) { const b = root.querySelector('#printrep'); if (b) b.onclick = () => window.print(); },
   };

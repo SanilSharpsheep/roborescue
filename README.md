@@ -2,10 +2,10 @@
 
 A browser game for kids ages 6 to 12 where players (Rescuers) build one friendly Rescue Bot, give it animal-inspired parts (biomimicry), and use it on Texas flood missions. Built for the Congressional App Challenge.
 
-Works on iPad, Chromebook, laptop and phone. Water World has 3 missions (Level 1 Clear the Flood, Level 2 Inspect the Bridge, Level 3 Deep Water Rescue); other worlds are coming soon.
+Works on iPad, Chromebook, laptop and phone. Water World has 3 missions (Clear the Flood, Inspect the Bridge, Deep Water Rescue) and Underground has its first one (Burrow Rescue); other worlds are coming soon.
 
 ## Play
-Pick a Rescuer, then build the Rescue Bot in three steps: **Move** (animal-inspired part), **Sense** (Echo, Heat or Water) and **Think** (IF/THEN rules). Test it on the mission, take a short quiz, and earn an animal badge.
+Pick a Rescuer, then build the Rescue Bot in three steps: **Move** (animal-inspired part), **Sense** (Echo, Heat, Water or Gas) and **Think** (IF/THEN rules). Then drive it through the mission: drag, tap or use the arrow keys to move, and press the sensor button (or space) to search. The robot follows its own IF/THEN rules, and the parts decide if it can do the job. HELP ME lets the robot drive itself. Collect golden gears to unlock robot trails, take a short quiz, and earn an animal badge.
 
 ## Run it
 ```
@@ -18,16 +18,19 @@ Build for the web with `npm run build` (output in `dist/`). `npm run preview` se
 A workflow in `.github/workflows/pages.yml` builds and publishes on every push to `main`. In the repository, open Settings → Pages and set Source to **GitHub Actions** once.
 
 ## How it works
-Vite + plain JavaScript modules. Canvas 2D draws each mission's test run, Web Audio makes the sound effects and soft background music (no audio files), and the browser reads text aloud. Progress is saved in the browser (localStorage). No accounts, no data collected, no outside services: fonts are bundled and pictures are WebP.
+Vite + plain JavaScript modules. Canvas 2D draws each mission, Web Audio makes the sound effects and soft background music (no audio files), and the browser reads text aloud. Progress is saved in the browser (localStorage). No accounts, no data collected, no outside services: fonts are bundled and pictures are WebP.
 
 ```
 src/screens   one file per screen (welcome, who, home, missions, build, play, quiz, result, badges, settings)
-src/game      one file per mission (rules, scoring, drawing) plus parts and sensors
+src/game      one file per mission (rules and scoring), parts and sensors, and the game engine:
+              engine.js (moving, scanning, winning), robot.js and paint.js (drawing), network.js (paths)
+src/game/levels  the playable part of each mission
 src/data      missions, worlds, badges, help text
 src/ui        top bar, profile menu, dialogs, sound, music, read aloud
 src/styles    tokens, base and screen CSS
 public/art    pictures (WebP, plus JPG scenes)
 docs          kid test script
+test          checks for the rules, plus a pretend player that plays every robot in every mission (npm test)
 ```
 
 To add a mission or world, see the RoboRescue Builder Guide.

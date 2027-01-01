@@ -9,8 +9,8 @@ html {
 }
 html[data-text='l'] { font-size: clamp(12px, min(calc(100vw / 76), calc(100vh / 43)), 28px); }
 html[data-text='s'] { font-size: clamp(10px, min(calc(100vw / 94), calc(100vh / 53)), 24px); }
-@media (max-width: 899px) { html { font-size: clamp(12px, calc(100vw / 51.25), 20px); } }
-@media (max-width: 699px) { html { font-size: 16px; } }
+@media (max-width: 899px) { html { font-size: clamp(12px, calc(100vw / 51.25), 20px); } html[data-text='l'] { font-size: clamp(14px, calc(100vw / 45), 22px); } html[data-text='s'] { font-size: clamp(11px, calc(100vw / 57), 18px); } }
+@media (max-width: 699px) { html { font-size: 16px; } html[data-text='l'] { font-size: 18px; } html[data-text='s'] { font-size: 14px; } }
 
 body {
   margin: 0; min-height: 100dvh;
@@ -41,6 +41,8 @@ img { display: block; }
   background: linear-gradient(180deg, #143f86 0, #0f3675 60%, #0b2a5c 100%);
   border-radius: 0 1.5rem 1.5rem 0;
 }
+/* phones held sideways: all six links fit */
+@media (min-width: 700px) and (max-height: 480px) { .rail { padding-top: .6rem; padding-bottom: .4rem; overflow-y: auto; } .rail .brand { display: none; } .rail nav { gap: .1rem; } .rail nav a, .nav a { min-height: 2.7rem !important; } }
 .brand { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; padding: 0 0.75rem 0.9rem; }
 .brand b { color: var(--yellow); }
 .rail nav { display: flex; flex-direction: column; gap: 0.4rem; }

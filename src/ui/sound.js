@@ -34,6 +34,14 @@ export const sounds = {
   nav: () => play((c) => tone(c, 440, 0, 0.06, { type: 'square', gain: 0.05 })),
   back: () => play((c) => tone(c, 420, 0, 0.1, { type: 'sine', slideTo: 300, gain: 0.12 })),
   go: () => play((c) => { tone(c, 330, 0, 0.14, { gain: 0.16, slideTo: 660 }); tone(c, 660, 0.12, 0.2, { gain: 0.16, slideTo: 990 }); }),
+  // mission sounds
+  ping: () => play((c) => { tone(c, 1180, 0, 0.5, { type: 'sine', gain: 0.13, slideTo: 880 }); tone(c, 1180, 0.28, 0.5, { type: 'sine', gain: 0.05, slideTo: 880 }); }),
+  found: () => play((c) => { tone(c, 740, 0, 0.1, { type: 'sine' }); tone(c, 1110, 0.09, 0.2, { type: 'sine' }); }),
+  spark: () => play((c) => { tone(c, 1320, 0, 0.09, { gain: 0.1 }); tone(c, 1760, 0.07, 0.16, { gain: 0.1 }); }),
+  splash: () => play((c) => { tone(c, 300, 0, 0.22, { type: 'sine', gain: 0.2, slideTo: 90 }); tone(c, 700, 0.03, 0.18, { type: 'sine', gain: 0.07, slideTo: 200 }); }),
+  bump: () => play((c) => tone(c, 170, 0, 0.18, { type: 'square', gain: 0.07, slideTo: 80 })),
+  dig: () => play((c) => { [0, 0.07, 0.14].forEach((t, i) => tone(c, 150 - i * 20, t, 0.08, { type: 'sawtooth', gain: 0.05, slideTo: 70 })); }),
+  warn: () => play((c) => { tone(c, 620, 0, 0.14, { gain: 0.14 }); tone(c, 620, 0.2, 0.14, { gain: 0.14 }); }),
   star: (i = 0) => play((c) => tone(c, 660 + i * 130, 0, 0.3, { gain: 0.16 })),
 };
 

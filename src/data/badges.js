@@ -2,7 +2,7 @@
 export const BADGES = [
   { id: 'manta', name: 'Manta', from: 'Clear the Flood', img: 'badges/manta.webp' },
   { id: 'gecko', name: 'Gecko', from: 'Inspect the Bridge', img: 'bots/gecko-front.webp' },
-  { id: 'beaver', name: 'Beaver', from: 'Coming soon', img: 'emoji/beaver.svg' },
+  { id: 'beaver', name: 'Beaver', from: 'Burrow Rescue', img: 'emoji/beaver.svg' },
   { id: 'duck', name: 'Duck', from: 'Coming soon', img: 'emoji/duck.svg' },
   { id: 'octopus', name: 'Octopus', from: 'Deep Water Rescue', img: 'bots/octopus-front.webp' },
   { id: 'ant', name: 'Ant', from: 'Coming soon', img: 'emoji/ant.svg' },

@@ -1,6 +1,7 @@
 import { topbar } from '../ui/topbar.js';
 import { esc, art } from '../ui/util.js';
 import { settings, current, recordQuiz } from '../state.js';
+import { missionById } from '../data/missions.js';
 import { quizOf } from '../game/registry.js';
 import { session } from '../game/session.js';
 import { go } from '../router.js';
@@ -11,7 +12,7 @@ export function quiz({ id }) {
   if (!qz || !session.outcome || !session.outcome.ok) return { title: 'Quiz', html: '<div class="screen center-screen"><a class="btn blue" href="#/missions">Pick a mission</a></div>' };
   return {
     title: 'Quick quiz',
-    html: `<div class="screen center-screen scroll"><div class="quizwrap">${topbar({ back: '#/missions', backLabel: 'Leave quiz', title: 'Quick quiz', h1: false, profile: false })}</div><div class="quizbox card pad intro" id="intro">
+    html: `<div class="screen center-screen scroll"><div class="quizwrap">${topbar({ back: `#/missions/${missionById(id).world}`, backLabel: 'Leave quiz', title: 'Quick quiz', h1: false, profile: false })}</div><div class="quizbox card pad intro" id="intro">
       <img class="mascot" src="${art('mascot/point.webp')}" alt=""><h1 class="qtitle">Quick quiz time!</h1>
       <p class="lead">Two easy questions about your robot. No stars are at risk!</p>
       <button class="btn blue" id="start">LET'S GO!</button><a class="link" href="#/result/${id}">Skip quiz</a></div>

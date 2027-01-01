@@ -19,8 +19,8 @@ export function home() {
     ? `<li class="got" title="${b.name}"><span class="bframe"><img src="${art(b.img)}" alt="${b.name} badge"></span></li>`
     : `<li title="Locked"><span class="bframe locked"><img src="${art('emoji/locked.svg')}" alt="Locked badge"></span></li>`).join('');
   const mission = m ? `<a class="card mission" href="#/build/${m.id}">
-      <img class="scene" src="${art('scenes/' + m.scene)}" alt="">
-      <img class="robot" src="${art('bots/manta-front.webp')}" alt="">
+      <img class="scene" src="${art(m.scene)}" alt="">
+      <img class="robot" src="${art(m.animal.img)}" alt="">
       <div class="mtext"><span class="pill lvl">${esc(m.level)}</span><h2>${esc(m.title)}</h2><p>${esc(m.blurb)}</p>
       <span class="btn blue">START</span></div></a>`
     : `<div class="card pad"><h2>All missions done!</h2><p>New missions are coming soon.</p></div>`;
@@ -41,7 +41,7 @@ export function home() {
       const STEPS = [
         ['1', 'Pick a mission', 'Tap START on a mission. Each one is a problem to solve after a flood.'],
         ['2', 'Build your Rescue Bot', 'Choose how it moves, what it senses, and what it does. Tap the parts you like.'],
-        ['3', 'Test it!', 'Watch your bot try the mission. If it gets stuck, change a part and try again.'],
+        ['3', 'Test it!', 'Drive your bot, use its sensor and collect golden gears. If it gets stuck, change a part and try again.'],
       ];
       const open = () => {
         let i = 0;

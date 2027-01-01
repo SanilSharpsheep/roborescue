@@ -19,7 +19,7 @@ export const MOVES = [
   // { id: 'wings', name: 'Wings', img: 'parts/wings.webp', bot: { img: 'bots/builder-bot-wings.webp', socket: [50, 15] },
   //   sprites: { side: 'bots/dragonfly-side.webp', stuck: 'bots/dragonfly-stuck.webp' } },
 ];
-// Gas is kept here for the Land and Underground worlds; no Water World mission offers it (see each mission's sensors list).
+// Gas is used in the Underground world; no Water World mission offers it (see each mission's sensors list).
 export const SENSORS = [
   { id: 'echo', name: 'Echo', img: 'parts/echo.webp', does: 'sound' },
   { id: 'heat', name: 'Heat', img: 'parts/heat.webp', does: 'warmth' },

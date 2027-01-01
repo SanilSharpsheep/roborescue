@@ -2,9 +2,9 @@
 // Plain language for ages 8-11. Keys are the part ids used in src/game/parts.js.
 
 export const MOVE_HELP = [
-  { id: 'treads', name: 'Treads', description: 'Rolls across rough ground and pushes heavy debris.', bestFor: 'Mud, rocks and broken paths.' },
-  { id: 'fins', name: 'Fins', description: 'Helps your bot swim and steer through water.', bestFor: 'Floods, rivers and underwater missions.' },
-  { id: 'legs', name: 'Spring Legs', description: 'Jumps over gaps, obstacles and sticky ground.', bestFor: 'Broken bridges, debris and deep mud.' },
+  { id: 'treads', name: 'Treads', description: 'Rolls over rough ground on land. Treads sink in deep water.', bestFor: 'Mud, rocks and broken paths.' },
+  { id: 'fins', name: 'Fins', description: 'Helps your bot swim and steer. Fins cannot hold things.', bestFor: 'Swimming through floods and rivers.' },
+  { id: 'legs', name: 'Spring Legs', description: 'Jumps over gaps and rocks. Springs need firm ground.', bestFor: 'Dry, firm ground.' },
   { id: 'worm', name: 'Worm Body', description: 'Crawls through narrow tunnels and tight spaces.', bestFor: 'Underground passages and small openings.' },
   { id: 'gecko', name: 'Gecko Grip Feet', description: 'Grips slippery surfaces and climbs steep walls.', bestFor: 'Cliffs, wet rocks, cave walls and trees.' },
   { id: 'octo', name: 'Soft Arms', description: 'Bends and holds things gently, like an octopus.', bestFor: 'Rescuing animals and fragile things.' },
@@ -12,8 +12,8 @@ export const MOVE_HELP = [
 
 export const SENSE_HELP = [
   { id: 'echo', name: 'Echo', description: 'Uses sound to find objects you cannot see.', bestFor: 'Dark caves, murky water and hidden obstacles.' },
-  { id: 'heat', name: 'Heat', description: 'Finds fires, hot objects and warm animals.', bestFor: 'Fire, hot machinery and animal rescue.' },
-  { id: 'water', name: 'Water', description: 'Detects water, leaks, depth and strong flow.', bestFor: 'Floods, broken pipes and rising water.' },
+  { id: 'heat', name: 'Heat', description: 'Finds fires, hot objects and warm animals.', bestFor: 'Fires, hot machines and warm animals on land.' },
+  { id: 'water', name: 'Water', description: 'Measures how deep water is. It cannot find objects.', bestFor: 'A warning when water gets deep or starts to rise.' },
   { id: 'gas', name: 'Gas', description: 'Detects smoke, pollution and unsafe gases.', bestFor: 'Gas leaks, smoke and polluted areas.' },
 ];
 
@@ -35,6 +35,11 @@ export const MOVE_CLUES = {
     'Which animal can stick to walls and climb?',
     'Gecko Grip Feet may be a good choice for this mission.',
   ],
+  'burrow-rescue': [
+    'Think about how your bot can fit through a narrow, muddy tunnel.',
+    'Which animal wriggles through soil without any legs?',
+    'Worm Body may be a good choice for this mission.',
+  ],
   'deep-water-rescue': [
     'Think about how your bot can free a trapped turtle without hurting it.',
     'Which sea animal has soft, bendy arms that hold things gently?',
@@ -44,15 +49,15 @@ export const MOVE_CLUES = {
 
 // One short sentence under the bot picture after a pick.
 export const EXPLAIN = {
-  treads: 'Treads are great for rough ground and heavy debris.',
+  treads: 'Treads are great for rough ground on land.',
   fins: 'Fins are great for swimming and steering.',
   legs: 'Spring Legs are great for jumping over obstacles.',
   worm: 'Worm Body is great for crawling through tight spaces.',
   gecko: 'Gecko Grip Feet are great for climbing slippery surfaces.',
   octo: 'Soft Arms are great for holding things gently.',
   echo: 'Echo uses sound to locate hidden objects.',
-  heat: 'Heat finds fires, hot objects and warm animals.',
-  water: 'Water detects floods, leaks and water depth.',
+  heat: 'Heat finds fires, hot objects and warm animals on land.',
+  water: 'Water tells how deep it is and if it is rising.',
   gas: 'Gas detects smoke, pollution and unsafe air.',
 };
 

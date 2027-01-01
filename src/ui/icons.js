@@ -17,3 +17,6 @@ export const icon = {
   leaf: '<svg viewBox="0 0 24 24" fill="#5EBC2E" aria-hidden="true"><path d="M20 4C10 4 4 9 4 16c0 1.6.5 3 1.3 4C6 13 11 9 17 8 12 11 9 15 8 20c1 .3 2 .5 3 .5C18 20.5 21 14 20 4z"/></svg>',
   leaves: '<svg class="leaf" viewBox="0 0 150 120" aria-hidden="true"><path d="M150 0v110c-30 6-60-8-70-40S100 6 150 0z" fill="#5EBC2E" opacity="0.55"/><path d="M150 0v70c-20 4-40-6-46-26S124 2 150 0z" fill="#3F9A1E" opacity="0.7"/></svg>',
 };
+
+// The golden gears that kids collect on missions. (Stars are only for how well the robot was built.)
+export const GEAR = '<svg class="gear" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#ffd23e" stroke="#b97a00" stroke-width="1.4" stroke-linejoin="round" fill-rule="evenodd" d="M10.2 2h3.6l.6 2.7 1.9.8 2.3-1.5 2.5 2.5-1.5 2.3.8 1.9 2.6.6v3.4l-2.6.6-.8 1.9 1.5 2.3-2.5 2.5-2.3-1.5-1.9.8-.6 2.7h-3.6l-.6-2.7-1.9-.8L5.400 22 2.9 19.500l1.500-2.300-.8-1.900L1 14.700v-3.400l2.600-.6.8-1.900-1.500-2.300 2.500-2.500 2.300 1.500 1.900-.8zM12 8.600a3.400 3.400 0 100 6.800 3.400 3.400 0 000-6.800z"/></svg>';

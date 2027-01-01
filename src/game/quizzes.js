@@ -10,7 +10,14 @@ export const QUIZZES = {
     topic: 'THE GECKO',
     questions: [
       { q: 'How does a gecko stick to walls?', a: ['Tiny sticky hairs on its toes', 'It uses glue', 'It has suction cups'], right: 0, why: 'Millions of tiny hairs on a gecko\'s toes cling to surfaces, so your robot\'s feet can grip wet stone.' },
-      { q: 'Why did your robot need a water sensor?', a: ['To play music', 'To feel the water rising and warn the robot', 'To find cracks'], right: 1, why: 'A sensor can trigger a rule. Water rising means: climb higher and stay safe!' },
+      { q: 'How can a water sensor help a robot on a bridge?', a: ['It plays music', 'It feels the water rising and warns the robot', 'It finds cracks'], right: 1, why: 'A sensor can trigger a rule. Water rising means: climb higher and stay safe!' },
+    ],
+  },
+  'burrow-rescue': {
+    topic: 'THE EARTHWORM',
+    questions: [
+      { q: 'How does an earthworm move through soil?', a: ['It hops on springy legs', 'It paddles with fins', 'It stretches and squeezes its body'], right: 2, why: 'It stretches out thin, holds on, then pulls the rest of its body along.' },
+      { q: 'Why was Heat the best sensor for finding the beaver?', a: ['A beaver is warm and rocks are cold', 'Heat makes the robot faster', 'Beavers are loud'], right: 0, why: 'Different jobs need different sensors. Echo hears shapes, and every rock pile sounds the same.' },
     ],
   },
   'deep-water-rescue': {

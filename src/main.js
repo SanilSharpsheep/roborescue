@@ -27,7 +27,7 @@ import { settingsScreen } from './screens/settings.js';
 
 
 // Screens that need a chosen explorer.
-const NEEDS_EXPLORER = (p) => ['/home', '/worlds', '/missions', '/badges', '/settings'].includes(p) || /^\/(build|play|quiz|result)\//.test(p);
+const NEEDS_EXPLORER = (p) => ['/home', '/worlds', '/missions', '/badges', '/report', '/settings'].includes(p) || /^\/(missions|build|play|quiz|result)\//.test(p);
 
 function guard(path) {
   if (NEEDS_EXPLORER(path) && !current()) {
@@ -60,6 +60,7 @@ route('/delete', deleteExplorerScreen);
 route('/home', home);
 route('/worlds', worlds);
 route('/missions', missions);
+route('/missions/:world', missions);
 route('/badges', badges);
 route('/report', report);
 route('/build/:id', build);

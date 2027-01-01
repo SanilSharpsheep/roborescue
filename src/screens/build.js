@@ -3,11 +3,11 @@ import { topbar } from '../ui/topbar.js';
 import { art, esc } from '../ui/util.js';
 import { sayBtn } from '../ui/speak.js';
 import { icon } from '../ui/icons.js';
-import { current, savedBuild, saveBuild, missionState } from '../state.js';
+import { current, saveBuild, missionState } from '../state.js';
 import { missionById } from '../data/missions.js';
 import { MOVES, SENSORS, NEUTRAL_BOT, partById } from '../game/parts.js';
 import { defOf } from '../game/registry.js';
-import { session } from '../game/session.js';
+import { session, openBuilder, sameBuild } from '../game/session.js';
 import { go } from '../router.js';
 import { MOVE_HELP, SENSE_HELP, THINK_HELP, MOVE_CLUES, EXPLAIN, HELP_TEXT } from '../data/help.js';
 
@@ -34,16 +34,14 @@ export function build({ id }) {
   const soon = (msg) => ({ title: 'Coming soon', html: shell('/missions', `<div class="card pad"><h2>${msg}</h2><p style="margin:.6rem 0">Check back soon!</p><a class="btn blue small" href="#/missions">Back to missions</a></div>`) });
   if (!m || !def) return soon('This mission is coming soon');
   if (missionState(e, m) === 'locked') return soon('Finish the mission before this one first');
-  // Every visit starts with an empty bot: nothing is preselected (rule values are only fallbacks until the kid picks).
-  const b = { ...def.defaultBuild, move: null, sense: [] };
-  const touched = {}; // rule keys the kid has actually chosen
+  const { b, touched, stuck, stuckOut } = openBuilder(def);
   const rules = def.rules.map((r, i) => `<div class="rulebox" data-rule="${i}"></div>`).join('');
   return {
     title: 'Build your bot',
     html: shell('/missions', `
-      ${topbar({ back: '#/missions', backLabel: 'Back to missions', title: 'Build Your Rescue Bot', sub: `<span class="pill lvl">${esc(m.level)}<span class="pt"> · ${esc(m.title)}</span></span>` })}
+      ${topbar({ back: `#/missions/${m.world}`, backLabel: 'Back to missions', title: 'Build Your Rescue Bot', sub: `<span class="pill lvl">${esc(m.level)}<span class="pt"> · ${esc(m.title)}</span></span>` })}
       <div class="buildgrid">
-        <section class="card previewcard" aria-label="Your bot"><div id="prev"></div></section>
+        <section class="card previewcard" aria-label="Your bot"><div id="prev"><div id="botbox"></div><p class="selnote" aria-live="polite"></p><div class="guide"><img src="${art('mascot/point.webp')}" alt=""><p class="bubble" aria-live="polite"></p>${sayBtn('data-say-sel=".selnote, .bubble"')}</div></div></section>
         <div class="partscol">
           <div class="stepsrow"><ol class="steps" aria-label="Build steps"><li data-step="1"><span class="n blue">1</span>Move</li><li data-step="2"><span class="n green">2</span>Sense</li><li data-step="3"><span class="n purple">3</span>Think</li></ol><button type="button" class="helpbtn" id="helpbtn" aria-haspopup="dialog">${esc(HELP_TEXT.button)}</button></div>
           <section class="card pad stepcard" data-step="1"><p class="eyebrow"><span class="n blue">1</span> Movement parts</p>
@@ -54,14 +52,15 @@ export function build({ id }) {
             ${rules}</section>
         </div>
       </div>
-      <footer class="buildbar"><a class="btn ghost small" href="#/missions">Back</a><span class="readywrap"><span id="ready" aria-live="polite"></span><div class="helpintro" id="helpintro" hidden><span>${esc(HELP_TEXT.intro)}</span><button type="button" id="introx" aria-label="Close tip">×</button></div></span>
+      <footer class="buildbar"><a class="btn ghost small" href="#/missions/${m.world}">Back</a><span class="readywrap"><span id="ready" aria-live="polite"></span><div class="helpintro" id="helpintro" hidden><span>${esc(HELP_TEXT.intro)}</span><button type="button" id="introx" aria-label="Close tip">×</button></div></span>
         <button type="button" class="btn blue" id="test" disabled>TEST MY BOT</button></footer>`, { scroll: false }),
     mount(root) {
       const $ = (s) => root.querySelector(s);
       let lastPick = null; // id of the latest movement/sensor pick: only its sentence shows under the bot
-      let clueN = 0;
+      let clueN = 0, shownParts = [b.move, ...b.sense].join();
       const stepNow = () => (!b.move ? 1 : !b.sense.length ? 2 : 3);
       const needed = () => def.rules.filter((r) => r.options && (!r.available || r.available(b)));
+      const unchanged = () => !!stuck && sameBuild(def, b, stuck); // testing the same bot again would only get stuck again
       const rulesDone = () => needed().every((r) => touched[r.key]);
       const drawRules = () => {
         def.rules.forEach((r, i) => {
@@ -71,13 +70,17 @@ export function build({ id }) {
           const head = `<div class="rule"><span class="kw">IF</span><span class="slot fixed">${esc(r.ifText(b))}</span><span class="kw">THEN</span>${r.fixedThen ? `<span class="slot fixed">${esc(r.fixedThen)}</span>` : '<span class="slot fixed pickone">pick one:</span>'}</div>`;
           const opts = r.options ? `<div class="thenrow">${r.options.map((o) => `<button type="button" class="part thenopt" data-rule-key="${r.key}" data-then="${o.id}" aria-pressed="${touched[r.key] === o.id}" ${stepNow() < 3 ? 'disabled' : ''}><span class="tick">${icon.check}</span><span class="ico">${o.icon}</span><b>${esc(o.label)}</b><small>${esc(o.note)}</small></button>`).join('')}</div>` : '';
           box.innerHTML = `<p class="rulelabel">${def.rules.length > 1 ? r.label : ''}</p>${head}${opts}`;
-          box.querySelectorAll('.thenopt').forEach((x) => (x.onclick = () => { b[x.dataset.ruleKey] = x.dataset.then; touched[x.dataset.ruleKey] = x.dataset.then; draw(); }));
+          box.querySelectorAll('.thenopt').forEach((x) => (x.onclick = () => { b[x.dataset.ruleKey] = x.dataset.then; touched[x.dataset.ruleKey] = x.dataset.then; draw(); box.querySelector(`[data-then="${x.dataset.then}"]`).focus({ preventScroll: true }); }));
         });
       };
       const draw = () => {
         const mv = partById(MOVES, b.move), ses = b.sense.map((x) => partById(SENSORS, x));
-        const step = stepNow(), done = step === 3 && rulesDone();
-        $('#prev').innerHTML = botPreview(mv, ses[0]) + `<p class="selnote" aria-live="polite">${esc(EXPLAIN[lastPick] || '')}</p><div class="guide"><img src="${art('mascot/point.webp')}" alt=""><p class="bubble" aria-live="polite">${esc(done ? 'Your bot is ready! Press TEST MY BOT.' : MSG[step])}</p>${sayBtn('data-say-sel=".selnote, .bubble"')}</div>`;
+        const step = stepNow(), again = unchanged(), done = step === 3 && rulesDone() && !again;
+        const parts = [b.move, ...b.sense].join(), fresh = parts !== shownParts; shownParts = parts; // a new part snaps on with a little bounce
+        $('#botbox').innerHTML = botPreview(mv, ses[0]);
+        const say = (s, text) => { if ($(s).textContent !== text) $(s).textContent = text; }; // the same element changes its text, so screen readers read it out
+        say('.selnote', EXPLAIN[lastPick] || ''); say('.bubble', again ? `${stuckOut.hint} Change your bot, then test it again.` : done ? 'Your bot is ready! Press TEST MY BOT.' : MSG[step]);
+        if (fresh && b.move) $('.bot-preview').classList.add('snap');
         drawRules();
         $('#test').disabled = !done;
         $('#ready').textContent = done ? `Ready: ${def.summary(b)}` : ''; // step hints live in the gecko's bubble only, so they are not repeated here
@@ -101,8 +104,10 @@ export function build({ id }) {
       markSeen(); // the "Not sure which part?" pop-up repeated the Help button, so it is no longer shown
       $('#introx').onclick = hideIntro;
       const card = (p, picked) => `<li class="hcard"><b>${esc(p.name)}</b><span>${esc(p.description)}</span><span class="best"><em>${esc(HELP_TEXT.bestFor)}</em> ${esc(p.bestFor)}</span></li>`;
+      // While the stuck bot is unchanged, help is about the part that got it stuck.
+      const helpStep = () => (unchanged() ? (stuckOut.part === 'sense' ? 2 : 1) : stepNow());
       const helpBody = () => {
-        const step = stepNow();
+        const step = helpStep();
         let clue = '', list = '';
         if (step === 1) {
           const clues = MOVE_CLUES[id] || [def.hint];
@@ -127,7 +132,7 @@ export function build({ id }) {
       };
       const openHelp = () => {
         closeHelp(); hideIntro(); opener = $('#helpbtn');
-        const step = stepNow(), body = helpBody();
+        const step = helpStep(), body = helpBody();
         const scrim = document.createElement('div'); scrim.id = 'helpscrim'; scrim.className = 'helpscrim';
         scrim.innerHTML = `<div class="helpsheet" role="dialog" aria-modal="true" aria-labelledby="helptitle">
           <div class="helphead"><h2 id="helptitle">${esc(HELP_TEXT.title[step])}</h2><button type="button" class="helpclose" id="helpclose" aria-label="Close help">×</button></div>

@@ -1,5 +1,7 @@
 // Saved progress. Everything stays in this browser (localStorage). No accounts, no network.
 import { MISSIONS } from './data/missions.js';
+import { session, clearSession } from './game/session.js';
+import { TRAILS } from './data/trails.js';
 
 const KEY = 'roborescue-save-v1';
 const DEFAULTS = () => ({
@@ -44,20 +46,21 @@ export function addExplorer(name, avatar) {
   const e = { id: uid(), name: name.trim().slice(0, 12), avatar, created: Date.now(), progress: {}, badges: [], builds: {} };
   state.explorers.push(e);
   state.current = e.id;
+  clearSession();
   save();
   return e;
 }
-export function selectExplorer(id) { if (explorerById(id)) { state.current = id; save(); } }
+export function selectExplorer(id) { if (explorerById(id)) { state.current = id; clearSession(); save(); } }
 export function deleteExplorer(id) {
   state.explorers = state.explorers.filter((e) => e.id !== id);
-  if (state.current === id) state.current = null;
+  if (state.current === id) { state.current = null; clearSession(); }
   save();
 }
-export function logout() { state.current = null; save(); }
-export function clearAllExplorers() { state.explorers = []; state.current = null; save(); }
+export function logout() { state.current = null; clearSession(); save(); }
+export function clearAllExplorers() { state.explorers = []; state.current = null; clearSession(); save(); }
 export function resetProgress(id) {
   const e = explorerById(id);
-  if (e) { e.progress = {}; e.badges = []; e.stats = {}; save(); }
+  if (e) { e.progress = {}; e.badges = []; e.stats = {}; clearSession(); save(); }
 }
 
 // ----- progress helpers -----
@@ -67,17 +70,26 @@ export const starsToNext = (e) => 10 - (totalStars(e) % 10);
 export const isDone = (e, id) => !!(e.progress[id] && e.progress[id].done);
 export function missionState(e, m) {
   if (isDone(e, m.id)) return 'done';
-  const prev = MISSIONS.find((x) => x.order === m.order - 1);
+  const prev = MISSIONS.find((x) => x.world === m.world && x.order === m.order - 1);
   return !prev || isDone(e, prev.id) ? 'open' : 'locked';
 }
 export const nextMission = (e) => MISSIONS.find((m) => !isDone(e, m.id)) || null;
+// Saves a win. Returns true if it earned a new badge.
 export function recordResult(e, missionId, result) {
   const old = e.progress[missionId] || { stars: 0 };
-  e.progress[missionId] = { ...old, ...result, done: true, stars: Math.max(old.stars || 0, result.stars) };
+  e.progress[missionId] = { ...old, ...result, done: true, stars: Math.max(old.stars || 0, result.stars), sparks: Math.max(old.sparks || 0, result.sparks || 0) };
   const m = MISSIONS.find((x) => x.id === missionId);
-  if (m && !e.badges.includes(m.badge)) e.badges.push(m.badge);
+  const newBadge = !!m && !e.badges.includes(m.badge);
+  if (newBadge) e.badges.push(m.badge);
   save();
+  return newBadge;
 }
+
+// ----- robot trails, opened by the golden gears collected on missions -----
+export const totalSparks = (e) => Object.values(e.progress).reduce((n, p) => n + (p.sparks || 0), 0);
+export const trailOpen = (e, t) => totalSparks(e) >= t.need;
+export const trailOf = (e) => { const t = TRAILS.find((x) => x.id === e.trail); return t && trailOpen(e, t) ? t.id : 'bubbles'; };
+export function setTrail(e, id) { e.trail = id; save(); }
 
 // ----- Engineer Report: tries, stuck count and quiz score per mission (kept on this device only) -----
 const blank = () => ({ runs: 0, fails: 0 });
@@ -93,6 +105,20 @@ export function recordQuiz(e, id, score, total) {
   const s = ((e.stats ||= {})[id] ||= blank());
   s.quiz = { score, total };
   save();
+}
+
+// Called when a test run ends. A win is saved right here, so leaving before the result screen cannot lose it.
+export function finishRun(e, id, build, out) {
+  session.outcome = out;
+  if (session.recorded === build) return; // the same run seen again (browser Back): already counted
+  session.recorded = build;
+  recordRun(e, id, out.ok);
+  if (!out.ok) return;
+  const had = totalSparks(e);
+  session.newBadge = recordResult(e, id, { stars: out.stars, energy: out.energy, safety: out.safety, time: out.time, sparks: out.sparks });
+  const opened = TRAILS.filter((t) => t.need > had && t.need <= totalSparks(e)).pop();
+  session.newTrail = opened ? opened.id : null;
+  if (opened) setTrail(e, opened.id); // a new trail is used right away, so the kid sees it on the next mission
 }
 
 export function saveBuild(e, missionId, build) { (e.builds ||= {})[missionId] = { ...build }; save(); }
