@@ -8,7 +8,7 @@ import '@fontsource/nunito/latin-800.css';
 import './styles/base.css';
 import './styles/screens.css';
 import { route, setRenderer, start, go } from './router.js';
-import { explorers, current } from './state.js';
+import { explorers, current, sync } from './state.js';
 import { welcome } from './screens/welcome.js';
 import { who } from './screens/who.js';
 import { newExplorer } from './screens/newExplorer.js';
@@ -39,6 +39,7 @@ function guard(path) {
 
 const app = document.getElementById('app');
 setRenderer((handler, params, path) => {
+  sync(); // another tab may have saved something newer
   const redirect = guard(path);
   if (redirect) return go(redirect);
   applySettings();

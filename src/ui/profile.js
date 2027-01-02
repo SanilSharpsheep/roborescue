@@ -1,6 +1,6 @@
 // Profile menu: tap your face or name to log out or start your adventure over.
 import { current, logout, resetProgress } from '../state.js';
-import { confirmDialog } from './dialog.js';
+import { confirmDialog, openModal } from './dialog.js';
 import { avatarFace, esc } from './util.js';
 import { go, render } from '../router.js';
 
@@ -19,7 +19,7 @@ export function mountProfile() {
   addEventListener('click', (ev) => {
     const t = ev.target.closest('.profbtn'); if (!t) return;
     ev.preventDefault();
-    const e = current(); if (!e) return;
+    const e = current(); if (!e) return; t.focus();
     const w = document.createElement('div'); w.className = 'leavewrap';
     w.innerHTML = `<div class="leavebox profilebox" role="dialog" aria-modal="true" aria-labelledby="pft">
       <span class="avatar" style="width:5rem;height:5rem;margin:0 auto .4rem;display:block"><img src="${avatarFace(e.avatar)}" alt=""></span>
@@ -27,12 +27,10 @@ export function mountProfile() {
       <div class="profbtns"><button type="button" class="btn blue" id="pflo">Log out</button>
       <button type="button" class="btn ghost small" id="pfso">Start my adventure over</button>
       <button type="button" class="btn ghost small" id="pfcl">Close</button></div></div>`;
-    document.body.appendChild(w);
-    const close = () => w.remove();
+    const close = openModal(w, () => close());
     w.querySelector('#pflo').onclick = () => { close(); doLogout(); };
     w.querySelector('#pfso').onclick = () => { close(); startOver(); };
     w.querySelector('#pfcl').onclick = close;
-    w.addEventListener('keydown', (k) => { if (k.key === 'Escape') close(); });
     w.addEventListener('click', (k) => { if (k.target === w) close(); });
     w.querySelector('#pflo').focus();
   });

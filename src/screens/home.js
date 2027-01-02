@@ -1,4 +1,5 @@
 import { sayBtn } from '../ui/speak.js';
+import { openModal } from '../ui/dialog.js';
 import { shell } from '../ui/shell.js';
 import { topbar } from '../ui/topbar.js';
 import { esc, art, avatarFace, emoji } from '../ui/util.js';
@@ -56,8 +57,9 @@ export function home() {
           w.querySelector('#gnext').onclick = () => { if (last) close(); else { i++; draw(); } };
           w.querySelector('#gskip').onclick = close;
         };
-        const close = () => { w.remove(); markGuideSeen(e.id); };
-        root.appendChild(w); draw();
+        const hide = openModal(w, () => close());
+        const close = () => { hide(); markGuideSeen(e.id); };
+        draw();
       };
       root.querySelector('#howto').onclick = open;
       if (!e.seenGuide) open();

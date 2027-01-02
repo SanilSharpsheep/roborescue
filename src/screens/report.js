@@ -29,7 +29,7 @@ export function report() {
       <img class="repthumb" src="${art(m.scene)}" alt="">
       <div class="repbody"><div class="reptop"><div><span class="pill lvl">${esc(m.level)}</span><h2>${esc(m.title)}</h2></div>${tag}</div>
         <div class="stars">${star}</div>
-        <dl class="repstats"><div><dt>Tries</dt><dd>${s.runs}</dd></div><div><dt>Got stuck</dt><dd>${s.fails}</dd></div><div><dt>Quiz, first try</dt><dd>${quiz}</dd></div></dl>
+        <dl class="repstats"><div><dt>Tries</dt><dd>${s.runs}</dd></div><div><dt>Got stuck</dt><dd>${s.fails}</dd></div><div><dt>Best quiz score</dt><dd>${quiz}</dd></div></dl>
         <p class="repnote">${esc(growth(m, st, done, s))}</p></div></article>`;
   }).join('');
   const doneMissions = MISSIONS.filter((m) => missionState(e, m) === 'done');
@@ -45,7 +45,7 @@ export function report() {
         <div class="card pad repsum"><p class="eyebrow">Missions done</p><b>${doneMissions.length} of ${MISSIONS.length}</b></div>
         <div class="card pad repsum"><p class="eyebrow">Stars</p><b>${totalStars(e)} of ${MISSIONS.length * 3}</b></div>
         <div class="card pad repsum"><p class="eyebrow">Badges</p><b>${e.badges.length} of ${BADGES.length}</b></div>
-        <div class="card pad repsum"><p class="eyebrow">Quiz, right on first try</p><b>${quizTotal ? `${quizRight} of ${quizTotal}` : '–'}</b></div>
+        <div class="card pad repsum"><p class="eyebrow">Best quiz scores</p><b>${quizTotal ? `${quizRight} of ${quizTotal}` : '–'}</b></div>
       </div>
       <div class="replist">${rows}</div>
       <div class="card pad repfoot"><p class="eyebrow">What you practiced</p>

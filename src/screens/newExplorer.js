@@ -1,12 +1,11 @@
 import { NEUTRAL_BOT } from '../game/parts.js';
 import { icon } from '../ui/icons.js';
 import { esc, avatarFace, art } from '../ui/util.js';
-import { addExplorer, explorers } from '../state.js';
+import { addExplorer, explorers, AVATARS } from '../state.js';
 import { go } from '../router.js';
 import { topbar } from '../ui/topbar.js';
 
 const NAMES = ['Sparky', 'Captain Fin', 'Splash', 'Nova', 'Dash'];
-const AVATARS = [1, 2, 3, 4];
 
 export function newExplorer() {
   const av = AVATARS.map((n, i) => `<button class="avpick" data-a="${n}" aria-label="Rescuer face ${n}" aria-pressed="${i === 0}"><img src="${avatarFace(n)}" alt=""></button>`).join('');

@@ -2,6 +2,7 @@ import { shell } from '../ui/shell.js';
 import { topbar } from '../ui/topbar.js';
 import { art, esc } from '../ui/util.js';
 import { sayBtn } from '../ui/speak.js';
+import { openModal } from '../ui/dialog.js';
 import { icon } from '../ui/icons.js';
 import { current, saveBuild, missionState } from '../state.js';
 import { missionById } from '../data/missions.js';
@@ -123,28 +124,19 @@ export function build({ id }) {
         list = def.rules.filter((r) => r.options && (!r.available || r.available(b))).map((r) => (multi ? `<li class="hgroup">${esc(r.label)}: ${esc(r.ifText(b))}</li>` : '') + r.options.map((o) => `<li class="hcard"><b>${o.icon} ${esc(o.label)}</b><span>${esc(THINK_HELP[o.id] || o.note)}</span></li>`).join('')).join('');
         return { clue: '', more: false, list };
       };
-      let opener = null, onKey = null;
-      const closeHelp = () => {
-        const el = document.getElementById('helpscrim'); if (el) el.remove();
-        if (onKey) { document.removeEventListener('keydown', onKey); onKey = null; }
-        window.removeEventListener('hashchange', closeHelp);
-        if (opener && document.contains(opener)) opener.focus();
-      };
       const openHelp = () => {
-        closeHelp(); hideIntro(); opener = $('#helpbtn');
+        hideIntro(); $('#helpbtn').focus(); // Safari does not focus a tapped button, and the focus comes back here
         const step = helpStep(), body = helpBody();
         const scrim = document.createElement('div'); scrim.id = 'helpscrim'; scrim.className = 'helpscrim';
         scrim.innerHTML = `<div class="helpsheet" role="dialog" aria-modal="true" aria-labelledby="helptitle">
           <div class="helphead"><h2 id="helptitle">${esc(HELP_TEXT.title[step])}</h2><button type="button" class="helpclose" id="helpclose" aria-label="Close help">×</button></div>
           ${body.clue ? `<div class="clue"><p id="clue">💡 ${esc(body.clue)}</p>${body.more ? `<button type="button" class="link" id="moreclue">${esc(HELP_TEXT.anotherClue)}</button>` : ''}</div>` : ''}
           <ul class="hlist">${body.list}</ul></div>`;
-        document.body.appendChild(scrim);
+        const closeHelp = openModal(scrim, () => closeHelp());
         scrim.onclick = (ev) => { if (ev.target === scrim) closeHelp(); };
         scrim.querySelector('#helpclose').onclick = closeHelp;
         const more = scrim.querySelector('#moreclue');
         if (more) more.onclick = () => { clueN += 1; const nb = helpBody(); scrim.querySelector('#clue').textContent = '💡 ' + nb.clue; if (!nb.more) more.remove(); };
-        onKey = (ev) => { if (ev.key === 'Escape') closeHelp(); };
-        document.addEventListener('keydown', onKey); window.addEventListener('hashchange', closeHelp);
         scrim.querySelector('#helpclose').focus();
       };
       $('#helpbtn').onclick = openHelp;

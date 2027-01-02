@@ -7,15 +7,20 @@ export const canSpeak = () => settings().readAloud && 'speechSynthesis' in windo
 export const sayBtn = (attrs, label = 'Read it to me') =>
   canSpeak() ? `<button type="button" class="saybtn" ${attrs} aria-label="${label}" title="${label}">${icon.speakerOn}</button>` : '';
 
+// Reads the texts one after another, with a short pause between them.
+export function say(...texts) {
+  speechSynthesis.cancel();
+  texts.forEach((text) => { const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = 'en-US'; speechSynthesis.speak(u); });
+}
+export const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+
 export function mountSpeak() {
   addEventListener('click', (e) => {
     const b = e.target.closest('.saybtn'); if (!b || !canSpeak()) return;
     let text = b.dataset.say || '';
     if (b.dataset.saySel) text = b.dataset.saySel.split(',').map((s) => (document.querySelector(s.trim()) || {}).textContent || '').join('. ');
     text = text.replace(/\s+/g, ' ').trim(); if (!text) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = 'en-US';
-    speechSynthesis.speak(u);
+    say(text);
   });
-  addEventListener('hashchange', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+  addEventListener('hashchange', hush);
 }

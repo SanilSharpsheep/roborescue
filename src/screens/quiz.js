@@ -1,11 +1,12 @@
 import { topbar } from '../ui/topbar.js';
 import { esc, art } from '../ui/util.js';
-import { settings, current, recordQuiz } from '../state.js';
+import { current, recordQuiz } from '../state.js';
 import { missionById } from '../data/missions.js';
 import { quizOf } from '../game/registry.js';
 import { session } from '../game/session.js';
 import { go } from '../router.js';
 import { sounds } from '../ui/sound.js';
+import { canSpeak, say, hush } from '../ui/speak.js';
 
 export function quiz({ id }) {
   const qz = quizOf(id);
@@ -20,7 +21,7 @@ export function quiz({ id }) {
       <div class="quiztop"><a class="link" href="#/result/${id}" id="skip">Skip quiz</a></div>
       <h1 class="qtitle">Quick quiz</h1><p class="eyebrow" id="qn"></p><p class="eyebrow" style="color:var(--blue-dark)">ABOUT ${esc(qz.topic)}</p>
       <h2 id="qq" class="qq"></h2>
-      ${settings().readAloud && 'speechSynthesis' in window ? '<button class="btn ghost small" id="read">🔊 Read it to me</button>' : ''}
+      ${canSpeak() ? '<button class="btn ghost small" id="read">🔊 Read it to me</button>' : ''}
       <div id="ans" class="answers"></div><p id="fb" class="feedback" aria-live="polite"></p>
       <button class="btn blue" id="next" hidden>NEXT QUESTION</button></div></div>`,
     mount(root) {
@@ -28,7 +29,7 @@ export function quiz({ id }) {
       const $ = (s) => root.querySelector(s);
       session.quizScore = null;
       const show = () => {
-        const q = qz.questions[i];
+        const q = qz.questions[i]; hush();
         $('#qn').textContent = `Question ${i + 1} of ${qz.questions.length}`; $('#qq').textContent = q.q;
         $('#fb').textContent = ''; $('#next').hidden = true; missed = false;
         $('#ans').innerHTML = q.a.map((t, n) => `<button class="answer" data-n="${n}"><span class="letter">${'ABC'[n]}</span>${esc(t)}</button>`).join('');
@@ -40,7 +41,7 @@ export function quiz({ id }) {
         }));
       };
       $('#next').onclick = () => { if (++i >= qz.questions.length) { session.quizScore = score; recordQuiz(current(), id, score, qz.questions.length); go('/result/' + id); } else show(); };
-      const rd = $('#read'); if (rd) rd.onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance($('#qq').textContent)); };
+      const rd = $('#read'); if (rd) rd.onclick = () => { const q = qz.questions[i]; say(q.q, ...q.a.map((t, n) => `Answer ${'ABC'[n]}: ${t}.`)); };
       $('#start').onclick = () => { $('#intro').hidden = true; $('#qbox').hidden = false; $('#qbox').classList.add('enter'); show(); };
       $('#start').focus();
     },
